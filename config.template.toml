@@ -1,0 +1,12 @@
+default_provider = "openrouter"
+default_model = "anthropic/claude-sonnet-4-6"
+default_temperature = 0.7
+
+[gateway]
+host = "0.0.0.0"
+port = 42617
+require_pairing = true
+allow_public_bind = true
+
+[autonomy]
+level = "supervised"
