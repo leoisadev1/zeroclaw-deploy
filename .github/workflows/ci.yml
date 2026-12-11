@@ -19,7 +19,8 @@ env:
 jobs:
   changes:
     name: Detect Change Scope
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || 'instabox-small' }}
+    timeout-minutes: 5
     outputs:
       docs_only: ${{ steps.scope.outputs.docs_only }}
     steps:
@@ -73,7 +74,7 @@ jobs:
     name: Format & Lint
     needs: [changes]
     if: needs.changes.outputs.docs_only != 'true'
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || 'instabox-medium' }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -114,7 +115,7 @@ jobs:
     name: Test
     needs: [changes]
     if: needs.changes.outputs.docs_only != 'true'
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || 'instabox-medium' }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -127,7 +128,7 @@ jobs:
     name: Build (Smoke)
     needs: [changes]
     if: needs.changes.outputs.docs_only != 'true'
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || 'instabox-medium' }}
     timeout-minutes: 20
 
     steps:
@@ -141,7 +142,8 @@ jobs:
     name: Docs-Only Fast Path
     needs: [changes]
     if: needs.changes.outputs.docs_only == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || 'instabox-small' }}
+    timeout-minutes: 5
     steps:
       - name: Skip heavy jobs for docs-only change
         run: echo "Docs-only change detected. Rust lint/test/build skipped."
@@ -150,7 +152,8 @@ jobs:
     name: CI Required Gate
     if: always()
     needs: [changes, lint, test, build, docs-only]
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || 'instabox-small' }}
+    timeout-minutes: 5
     steps:
       - name: Enforce required status
         shell: bash
