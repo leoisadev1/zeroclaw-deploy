@@ -8,13 +8,17 @@ on:
   schedule:
     - cron: "0 6 * * 1" # Weekly on Monday 6am UTC
 
+permissions:
+  contents: read
+
 env:
   CARGO_TERM_COLOR: always
 
 jobs:
   audit:
     name: Security Audit
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || 'instabox-medium' }}
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
@@ -28,7 +32,8 @@ jobs:
 
   deny:
     name: License & Supply Chain
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || 'instabox-small' }}
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
